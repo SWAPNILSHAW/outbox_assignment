@@ -15,7 +15,7 @@ Designed to schedule and deliver 1,000+ email bursts reliably without cron jobs,
 | **Bull Board Queue Monitor** | https://reachinbox-backend-rbuy.onrender.com/admin/queues |
 | **Backend Health Check** | https://reachinbox-backend-rbuy.onrender.com/health |
 
-> **Note on Render Free Tier:** The backend instance sleeps after 15 minutes of inactivity and may take ~30–50 seconds to wake up on the first request. Also make sure `FRONTEND_URL=https://reachinbox-frontend-4a6n.onrender.com`, `VITE_API_URL=https://reachinbox-backend-rbuy.onrender.com`, and Google/Slack OAuth origins/redirects match these exact URLs.
+> **Note on Render Free Tier:** The backend instance sleeps after 15 minutes of inactivity and may take ~30–50 seconds to wake up on the first request.
 
 ---
 
