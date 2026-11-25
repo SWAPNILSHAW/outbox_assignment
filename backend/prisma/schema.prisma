@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmailStatus {
+  SCHEDULED
+  PROCESSING
+  SENT
+  FAILED
+}
+
+model User {
+  id               String            @id @default(cuid())
+  googleId         String            @unique
+  email            String            @unique
+  name             String
+  avatarUrl        String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  senders          Sender[]
+  emailJobs        EmailJob[]
+  slackIntegration SlackIntegration?
+}
+
+model SlackIntegration {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamName    String
+  channelName String
+  webhookUrl  String
+  connectedAt DateTime @default(now())
+}
+
+model Sender {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email       String
+  smtpHost    String
+  smtpPort    Int
+  smtpUser    String
+  smtpPass    String
+  hourlyLimit Int        @default(50)
+  createdAt   DateTime   @default(now())
+  emailJobs   EmailJob[]
+
+  @@unique([userId, email])
+}
+
+model EmailJob {
+  id                 String      @id @default(cuid())
+  userId             String
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderId           String
+  sender             Sender      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  recipientEmail     String
+  subject            String
+  body               String      @db.Text
+  status             EmailStatus @default(SCHEDULED)
+  scheduledAt        DateTime
+  sentAt             DateTime?
+  delayMs            Int         @default(2000)
+  hourlyLimit        Int
+  idempotencyKey     String      @unique
+  etherealPreviewUrl String?
+  errorMessage       String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([userId, status, scheduledAt])
+  @@index([senderId, status])
+}
